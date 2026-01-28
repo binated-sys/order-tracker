@@ -1,0 +1,133 @@
+!DOCTYPE html
+html lang=en
+head
+meta charset=UTF-8
+titleOrder Time Trackertitle
+style
+    body {
+        font-family Arial, sans-serif;
+        padding 20px;
+        background #f7f7f7;
+    }
+    h1 {
+        margin-bottom 10px;
+    }
+    input, button {
+        padding 8px;
+        margin 5px;
+    }
+    table {
+        width 100%;
+        border-collapse collapse;
+        margin-top 20px;
+        background white;
+    }
+    th, td {
+        border 1px solid #ccc;
+        padding 10px;
+        text-align center;
+    }
+    th {
+        background #eee;
+    }
+    button {
+        cursor pointer;
+    }
+style
+head
+body
+
+h1Order Time Trackingh1
+
+input type=text id=orderId placeholder=Order ID
+button onclick=addOrder()Add Orderbutton
+button onclick=exportToExcel()Export to Excelbutton
+
+table id=orderTable
+    thead
+        tr
+            thOrder IDth
+            thStart Timeth
+            thEnd Timeth
+            thTotal Time (minutes)th
+            thActionth
+        tr
+    thead
+    tbodytbody
+table
+
+script
+let orders = [];
+
+function addOrder() {
+    const orderId = document.getElementById(orderId).value;
+    if (!orderId) {
+        alert(Enter Order ID);
+        return;
+    }
+
+    orders.push({
+        orderId,
+        startTime null,
+        endTime null,
+        duration null
+    });
+
+    document.getElementById(orderId).value = ;
+    renderTable();
+}
+
+function startOrder(index) {
+    orders[index].startTime = new Date();
+    renderTable();
+}
+
+function endOrder(index) {
+    orders[index].endTime = new Date();
+    const diffMs = orders[index].endTime - orders[index].startTime;
+    orders[index].duration = (diffMs  60000).toFixed(2);
+    renderTable();
+}
+
+function renderTable() {
+    const tbody = document.querySelector(#orderTable tbody);
+    tbody.innerHTML = ;
+
+    orders.forEach((order, index) = {
+        const row = document.createElement(tr);
+
+        row.innerHTML = `
+            td${order.orderId}td
+            td${order.startTime  order.startTime.toLocaleString()  -}td
+            td${order.endTime  order.endTime.toLocaleString()  -}td
+            td${order.duration  order.duration  -}td
+            td
+                ${!order.startTime  `button onclick=startOrder(${index})Startbutton`  }
+                ${order.startTime && !order.endTime  `button onclick=endOrder(${index})Endbutton`  }
+            td
+        `;
+        tbody.appendChild(row);
+    });
+}
+
+function exportToExcel() {
+    let csv = Order ID,Start Time,End Time,Total Time (minutes)n;
+
+    orders.forEach(order = {
+        csv += `${order.orderId},${order.startTime  },${order.endTime  },${order.duration  }n`;
+    });
+
+    const blob = new Blob([csv], { type textcsv });
+    const url = window.URL.createObjectURL(blob);
+
+    const a = document.createElement(a);
+    a.href = url;
+    a.download = order_time_report.csv;
+    a.click();
+
+    window.URL.revokeObjectURL(url);
+}
+script
+
+body
+html
